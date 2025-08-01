@@ -1,0 +1,146 @@
+openapi: 3.1.0
+info:
+  contact:
+    email: gautam@vartulz.com
+    name: Vartulz API Team
+  description: REST API for WhatsApp messaging and integration with MoneyTree platform
+  license:
+    name: Apache 2.0
+    url: https://www.apache.org/licenses/LICENSE-2.0.html
+  title: money-whatsapp
+  version: v1.0
+servers:
+- description: UAT
+  url: http://localhost:8070
+- description: PROD
+  url: https://whatsapp.moneytreerealty.com
+tags:
+- description: Operations related to WhatsApp message management
+  name: WhatsApp Messaging
+paths:
+  /api/v1.0/messages/webhook:
+    get:
+      description: Endpoint for WhatsApp webhook verification. Responds with the challenge
+        parameter if the verify token matches.
+      operationId: webHookGET
+      parameters:
+      - explode: true
+        in: query
+        name: hub.mode
+        required: true
+        schema: {}
+        style: form
+      - explode: true
+        in: query
+        name: hub.challenge
+        required: true
+        schema: {}
+        style: form
+      - explode: true
+        in: query
+        name: hub.verify_token
+        required: true
+        schema: {}
+        style: form
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema: {}
+          description: OK
+      summary: WhatsApp Webhook Verification
+      tags:
+      - WhatsApp Messaging
+      x-accepts: '*/*'
+    post:
+      description: Endpoint to receive webhook events from WhatsApp. Accepts and acknowledges
+        incoming webhook POST requests.
+      operationId: receivedWebHookPOST
+      requestBody:
+        content:
+          application/json:
+            schema: {}
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/APIResponse'
+          description: OK
+      summary: Receive WhatsApp Webhook Events
+      tags:
+      - WhatsApp Messaging
+      x-content-type: application/json
+      x-accepts: '*/*'
+  /api/v1.0/messages/send/message:
+    post:
+      description: Send a message via WhatsApp to the specified recipient.
+      operationId: sendWhatsAppMessages
+      parameters:
+      - explode: false
+        in: header
+        name: X-AUTH-TOKEN
+        required: true
+        schema: {}
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/APIMessageRequestBody'
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APIResponse'
+          description: OK
+      summary: Send WhatsApp Message
+      tags:
+      - WhatsApp Messaging
+      x-content-type: application/json
+      x-accepts: application/json
+components:
+  schemas:
+    APIResponse:
+      example:
+        uniqueRequestId: ""
+        data: ""
+        requestDateTime: ""
+        message: ""
+        statusCode: ""
+      properties:
+        statusCode:
+          format: int32
+        requestDateTime:
+          format: date-time
+        message: {}
+        data: {}
+        uniqueRequestId: {}
+    APIMessageRequestBody:
+      example:
+        filename: ""
+        link: ""
+        type: ""
+        message: ""
+        phoneNumbers: ""
+      properties:
+        phoneNumbers:
+          items: {}
+        type:
+          enum:
+          - TEXT
+          - IMAGE
+          - VIDEO
+          - AUDIO
+          - DOCUMENT
+          - LOCATION
+          - CONTACT
+          - STICKER
+          - INTERACTIVE
+        message: {}
+        link: {}
+        filename: {}
+
